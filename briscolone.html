@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Briscolone</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0C0C0C;color:#F0EBE3;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-text-size-adjust:100%;min-height:100vh}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;border:none}
+input,textarea{font-family:inherit;-webkit-appearance:none;border-radius:0}
+.screen{min-height:100vh;background:#0C0C0C;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.hdr{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:12px;-webkit-flex-shrink:0;flex-shrink:0}
+.hdr-back{min-width:44px;min-height:44px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;background:none;color:rgba(240,235,227,.45);font-size:20px}
+.hdr-title{font-size:20px;font-weight:700;color:#F0EBE3;-webkit-flex:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-action{min-height:44px;padding:0 12px;background:none;border:1px solid rgba(255,255,255,.12);border-radius:12px;color:rgba(240,235,227,.5);font-size:14px;font-weight:500;-webkit-flex-shrink:0;flex-shrink:0}
+.main{-webkit-flex:1;flex:1;padding:0 16px;max-width:448px;margin:0 auto;width:100%}
+.card{background:#141414;border-radius:16px;border:1px solid rgba(255,255,255,.07);overflow:hidden}
+.overlay{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.85);display:-webkit-flex;display:flex;-webkit-align-items:flex-end;align-items:flex-end;-webkit-justify-content:center;justify-content:center;z-index:50;padding:0 16px 24px}
+.sheet{background:#141414;border:1px solid rgba(255,255,255,.10);border-radius:16px;width:100%;max-width:448px;max-height:90vh;overflow-y:auto}
+.sheet-inner{padding:24px}
+.btn-p{background:#C9A96E;color:#000;border:none;border-radius:16px;padding:0 16px;font-size:17px;font-weight:600;width:100%;min-height:52px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center}
+.btn-p:active{opacity:.8}
+.btn-s{background:transparent;color:rgba(240,235,227,.6);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:0 16px;font-size:14px;font-weight:500;min-height:44px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;width:100%}
+.btn-d{background:rgba(217,107,107,.08);color:#D96B6B;border:1px solid rgba(217,107,107,.2);border-radius:12px;padding:0 16px;font-size:14px;font-weight:500;min-height:44px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;width:100%}
+.pill{background:#1C1C1C;color:rgba(240,235,227,.45);border:1px solid rgba(255,255,255,.10);border-radius:12px;min-height:48px;padding:8px 6px;font-size:14px;font-weight:500;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;text-align:center}
+.pill.on{background:#C9A96E;color:#000;border-color:#C9A96E}
+.inp{background:#1C1C1C;border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:12px 16px;color:#F0EBE3;font-size:16px;width:100%;min-height:44px;display:block}
+.inp:focus,.ta:focus{outline:none;border-color:rgba(201,169,110,.45)}
+.inp::placeholder,.ta::placeholder{color:rgba(240,235,227,.3)}
+.ta{background:#1C1C1C;border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:12px 16px;color:#F0EBE3;font-size:16px;width:100%;resize:none;display:block}
+.lbl{font-size:11px;font-weight:600;color:rgba(240,235,227,.35);text-transform:uppercase;letter-spacing:.15em;display:block;margin-bottom:12px}
+.sec{margin-bottom:20px}
+.pos{color:#C9A96E}
+.neg{color:#D96B6B}
+.zer{color:rgba(240,235,227,.22)}
+.errs{background:rgba(217,107,107,.08);border:1px solid rgba(217,107,107,.18);border-radius:12px;padding:12px}
+.err-item{font-size:13px;color:#D96B6B;line-height:1.5}
+.fixed-bar{position:fixed;bottom:0;left:0;right:0;background:#0C0C0C;border-top:1px solid rgba(255,255,255,.07);padding:16px}
+.fixed-bar-inner{max-width:448px;margin:0 auto}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div style="min-height:100vh;background:#0C0C0C;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;padding:40px 24px;text-align:center">
+    <h1 style="font-size:40px;font-weight:700;color:#F0EBE3;letter-spacing:-.02em;line-height:1">Briscolone</h1>
+    <p style="font-size:12px;font-weight:600;color:rgba(240,235,227,.3);letter-spacing:.3em;text-transform:uppercase;margin-top:10px">Segnapunti &middot; in cinque</p>
+    <div style="margin-top:40px;background:#141414;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:24px 20px;max-width:320px;width:100%">
+      <p style="font-size:13px;font-weight:600;color:rgba(240,235,227,.4);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px">Per aprire l'app</p>
+      <p style="color:rgba(240,235,227,.65);font-size:15px;line-height:1.9">
+        1. Tocca il file<br>
+        2. Tocca <strong style="color:#C9A96E">&#x22EE;</strong> o l'icona <strong style="color:#C9A96E">Condividi</strong><br>
+        3. Scegli <strong style="color:#C9A96E">Apri in Safari</strong>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+
+// ── Storage con fallback in-memory ────────────────────────
+var _mem = [];
+var _lsOk = false;
+try {
+  localStorage.setItem('_b','1');
+  localStorage.removeItem('_b');
+  _lsOk = true;
+} catch(e) {}
+
+function loadGames() {
+  if (_lsOk) {
+    try { return JSON.parse(localStorage.getItem('briscolone_games') || '[]'); } catch(e) {}
+  }
+  return _mem;
+}
+function saveAllGames(games) {
+  _mem = games;
+  if (_lsOk) {
+    try { localStorage.setItem('briscolone_games', JSON.stringify(games)); } catch(e) {}
+  }
+}
+function loadGame(id) {
+  var games = loadGames();
+  for (var i = 0; i < games.length; i++) { if (games[i].id === id) return games[i]; }
+  return null;
+}
+function saveGame(game) {
+  var games = loadGames();
+  var found = false;
+  for (var i = 0; i < games.length; i++) {
+    if (games[i].id === game.id) { games[i] = game; found = true; break; }
+  }
+  if (!found) games.push(game);
+  saveAllGames(games);
+}
+function deleteGame(id) {
+  var games = loadGames();
+  var next = [];
+  for (var i = 0; i < games.length; i++) { if (games[i].id !== id) next.push(games[i]); }
+  saveAllGames(next);
+}
+function genId() {
+  var s = '';
+  for (var i = 0; i < 16; i++) s += Math.floor(Math.random() * 16).toString(16);
+  return s;
+}
+
+// ── Stato ────────────────────────────────────────────────
+var S = {
+  view: 'home',
+  gameId: null,
+  editRoundId: null,
+  setupName: '',
+  setupNames: ['','','','','',''],
+  setupSix: false,
+  mode: 'normal',
+  callerId: '',
+  partnerId: null,
+  sittingOutId: null,
+  winnerTeam: null,
+  multiplier: 1,
+  cappotto: false,
+  notes: '',
+  confirmDeleteGame: null,
+  confirmUndo: false,
+  confirmDeleteRound: null,
+  showPreview: false,
+  errors: []
+};
+
+// ── Punteggi ─────────────────────────────────────────────
+function calcScores(players, callerId, partnerId, mode, winnerTeam, multiplier, cappotto) {
+  var f = multiplier * (cappotto ? 2 : 1);
+  var win = winnerTeam === 'caller';
+  var scores = {};
+  for (var i = 0; i < players.length; i++) {
+    var p = players[i];
+    if (mode === 'in_hand') {
+      scores[p.id] = p.id === callerId ? (win ? 4 : -4) * f : (win ? -1 : 1) * f;
+    } else {
+      if (p.id === callerId) scores[p.id] = (win ? 2 : -2) * f;
+      else if (p.id === partnerId) scores[p.id] = (win ? 1 : -1) * f;
+      else scores[p.id] = (win ? -1 : 1) * f;
+    }
+  }
+  return scores;
+}
+function calcStandings(players, rounds) {
+  var totals = {}, prev = {};
+  for (var i = 0; i < players.length; i++) { totals[players[i].id] = 0; prev[players[i].id] = 0; }
+  for (var r = 0; r < rounds.length; r++) {
+    if (r === rounds.length - 1) {
+      for (var j = 0; j < players.length; j++) prev[players[j].id] = totals[players[j].id];
+    }
+    for (var k = 0; k < players.length; k++) {
+      totals[players[k].id] += (rounds[r].scores[players[k].id] || 0);
+    }
+  }
+  var sorted = players.slice().sort(function(a, b) {
+    var d = totals[b.id] - totals[a.id];
+    return d !== 0 ? d : a.order - b.order;
+  });
+  var out = [];
+  for (var i = 0; i < sorted.length; i++) {
+    var p = sorted[i];
+    var t = totals[p.id], pv = prev[p.id];
+    out.push({ player: p, total: t, position: i + 1,
+      trend: rounds.length === 0 ? 'same' : t > pv ? 'up' : t < pv ? 'down' : 'same' });
+  }
+  return out;
+}
+
+// ── Utilità ──────────────────────────────────────────────
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function sc(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : 'zer'; }
+function sf(n) { return (n > 0 ? '+' : '') + n; }
+function fmtDate(iso) { return new Date(iso).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+function fmtDT(iso) {
+  var d = new Date(iso);
+  return d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit'}) + ' ' +
+         d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+}
+function pg(n) { return 'display:-webkit-grid;display:grid;grid-template-columns:repeat('+n+',1fr);gap:8px;'; }
+
+function warnBanner() {
+  if (_lsOk) return '';
+  return '<div style="background:rgba(201,169,110,.08);border:1px solid rgba(201,169,110,.18);border-radius:12px;padding:12px 14px;margin-bottom:20px;font-size:13px;color:rgba(201,169,110,.85);line-height:1.5">I dati non vengono salvati in questo browser.<br>Apri il file in <strong>Safari</strong> per la modalit&agrave; completa.</div>';
+}
+
+// ── Render principale ─────────────────────────────────────
+function render() {
+  var app = document.getElementById('app');
+  if (!app) return;
+  var html = '';
+  if (S.view === 'home') html = vHome();
+  else if (S.view === 'setup') html = vSetup();
+  else if (S.view === 'game') html = vGame();
+  else if (S.view === 'add_round') html = vAdd();
+  else if (S.view === 'history') html = vHistory();
+  else if (S.view === 'end_game') html = vEnd();
+  app.innerHTML = html;
+  if (S.view === 'add_round') {
+    var ta = document.getElementById('ta-notes');
+    if (ta) ta.value = S.notes;
+  }
+}
+
+// ── Home ──────────────────────────────────────────────────
+function vHome() {
+  var games = loadGames().sort(function(a,b){ return b.createdAt.localeCompare(a.createdAt); });
+  var h = '<div class="screen"><main class="main">';
+  h += '<div style="padding-top:64px;padding-bottom:40px;text-align:center">';
+  h += '<h1 style="font-size:44px;font-weight:700;letter-spacing:-.02em;color:#F0EBE3;line-height:1">Briscolone</h1>';
+  h += '<p style="font-size:12px;font-weight:600;color:rgba(240,235,227,.3);letter-spacing:.3em;text-transform:uppercase;margin-top:12px">Segnapunti &middot; in cinque</p>';
+  h += '</div>';
+  h += warnBanner();
+  h += '<button class="btn-p" style="margin-bottom:32px" data-a="goto-setup">+ Nuova partita</button>';
+  if (games.length === 0) {
+    h += '<p style="text-align:center;color:rgba(240,235,227,.22);font-size:14px">Nessuna partita salvata.<br>Inizia una nuova partita!</p>';
+  } else {
+    h += '<p class="lbl">Partite salvate</p>';
+    h += '<div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:8px;padding-bottom:32px">';
+    for (var i = 0; i < games.length; i++) {
+      var g = games[i];
+      var sc2 = g.status==='completed'?'rgba(240,235,227,.35)':'rgba(240,235,227,.65)';
+      var st = g.status==='completed'?'Conclusa':'In corso';
+      var pn = g.players.map(function(p){return esc(p.name);}).join(' · ');
+      h += '<div class="card" style="padding:16px"><div style="display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;gap:12px">';
+      h += '<div style="-webkit-flex:1;flex:1;min-width:0">';
+      h += '<p style="font-weight:600;color:#F0EBE3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(g.name||'Partita senza nome')+'</p>';
+      h += '<p style="font-size:12px;color:rgba(240,235,227,.4);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+pn+'</p>';
+      h += '<p style="font-size:12px;color:rgba(240,235,227,.3);margin-top:4px">'+g.rounds.length+' smazzate &middot; '+fmtDate(g.createdAt)+' &middot; <span style="color:'+sc2+'">'+st+'</span></p>';
+      h += '</div>';
+      h += '<div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:8px;-webkit-flex-shrink:0;flex-shrink:0">';
+      h += '<button class="btn-p" style="width:auto;font-size:14px;min-height:40px;border-radius:12px;padding:0 16px" data-a="open-game" data-v="'+g.id+'">'+(g.status==='completed'?'Visualizza':'Riprendi')+'</button>';
+      h += '<button class="btn-d" style="width:auto;font-size:13px;min-height:36px;border-radius:10px;padding:0 12px" data-a="cdel-game" data-v="'+g.id+'">Elimina</button>';
+      h += '</div></div></div>';
+    }
+    h += '</div>';
+  }
+  h += '</main>';
+  if (S.confirmDeleteGame) {
+    h += '<div class="overlay"><div class="sheet"><div class="sheet-inner">';
+    h += '<h3 style="font-weight:700;color:#F0EBE3;font-size:18px;margin-bottom:4px">Eliminare la partita?</h3>';
+    h += '<p style="color:rgba(240,235,227,.4);font-size:14px;margin-bottom:24px">Questa azione non pu&ograve; essere annullata.</p>';
+    h += '<div style="display:-webkit-flex;display:flex;gap:12px">';
+    h += '<button class="btn-s" style="-webkit-flex:1;flex:1" data-a="xdel-game">Annulla</button>';
+    h += '<button class="btn-d" style="-webkit-flex:1;flex:1" data-a="del-game" data-v="'+S.confirmDeleteGame+'">Elimina</button>';
+    h += '</div></div></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// ── Setup ─────────────────────────────────────────────────
+function vSetup() {
+  var n = S.setupSix ? 6 : 5;
+  var h = '<div class="screen">';
+  h += '<header class="hdr"><button class="hdr-back" data-a="goto-home">&#x2190;</button><span class="hdr-title">Nuova partita</span></header>';
+  h += '<main class="main" style="padding-top:24px;padding-bottom:100px">';
+  h += '<div class="sec"><label class="lbl" style="margin-bottom:8px">Nome partita <span style="color:rgba(240,235,227,.3);text-transform:none;letter-spacing:0;font-weight:400">(facoltativo)</span></label>';
+  h += '<input id="inp-gname" class="inp" type="text" maxlength="40" placeholder="es. Capodanno 2026" value="'+esc(S.setupName)+'"></div>';
+  h += '<div class="sec">';
+  h += '<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;margin-bottom:12px">';
+  h += '<span class="lbl" style="margin-bottom:0">Giocatori</span>';
+  h += '<button class="pill'+(S.setupSix?' on':'')+'" style="min-height:36px;font-size:13px;padding:0 14px" data-a="toggle-six">'+(S.setupSix?'6 giocatori ✓':'+ 6&deg; giocatore')+'</button>';
+  h += '</div><div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:12px">';
+  for (var i = 0; i < n; i++) {
+    h += '<div><label class="lbl" style="margin-bottom:6px">Giocatore '+(i+1)+'</label>';
+    h += '<input id="inp-p'+i+'" class="inp" type="text" maxlength="20" placeholder="Nome giocatore '+(i+1)+'" value="'+esc(S.setupNames[i])+'"></div>';
+  }
+  h += '</div></div>';
+  if (S.errors.length) {
+    h += '<div class="errs" style="margin-bottom:16px">';
+    for (var i = 0; i < S.errors.length; i++) h += '<p class="err-item">'+esc(S.errors[i])+'</p>';
+    h += '</div>';
+  }
+  h += '</main>';
+  h += '<div class="fixed-bar"><div class="fixed-bar-inner"><button class="btn-p" data-a="create-game">Inizia partita</button></div></div>';
+  h += '</div>';
+  return h;
+}
+
+// ── Partita ───────────────────────────────────────────────
+function vGame() {
+  var game = loadGame(S.gameId);
+  if (!game) { S.view='home'; return vHome(); }
+  var standings = calcStandings(game.players, game.rounds);
+  var h = '<div class="screen">';
+  h += '<header class="hdr"><button class="hdr-back" data-a="goto-home">&#x2190;</button>';
+  h += '<div style="-webkit-flex:1;flex:1;min-width:0"><p class="hdr-title">'+esc(game.name||'Partita')+'</p>';
+  h += '<p style="font-size:12px;color:rgba(240,235,227,.3);margin-top:1px">'+game.rounds.length+' smazzate</p></div>';
+  if (game.status==='active') h += '<button class="hdr-action" data-a="goto-end">Concludi</button>';
+  h += '</header>';
+  h += '<main class="main" style="padding-top:16px;padding-bottom:120px">';
+  h += '<div class="card" style="margin-bottom:16px">';
+  h += '<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07)"><p class="lbl" style="margin-bottom:0">Classifica</p></div>';
+  if (standings.length === 0) {
+    h += '<p style="padding:32px 16px;text-align:center;color:rgba(240,235,227,.22);font-size:14px">Nessuna smazzata ancora registrata.</p>';
+  } else {
+    for (var i = 0; i < standings.length; i++) {
+      var e = standings[i];
+      var tr = e.trend==='up'?'<span class="pos" style="font-size:12px">&#x25B2;</span>':e.trend==='down'?'<span class="neg" style="font-size:12px">&#x25BC;</span>':'<span class="zer" style="font-size:12px">&mdash;</span>';
+      h += '<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)">';
+      h += '<span style="width:24px;font-size:14px;font-weight:700;color:rgba(240,235,227,.2)">'+e.position+'</span>';
+      h += '<span style="-webkit-flex:1;flex:1;font-weight:500;color:#F0EBE3">'+esc(e.player.name)+'</span>';
+      h += '<span style="margin-right:8px">'+tr+'</span>';
+      h += '<span class="'+sc(e.total)+'" style="font-weight:700;font-variant-numeric:tabular-nums;min-width:48px;text-align:right">'+sf(e.total)+'</span>';
+      h += '</div>';
+    }
+  }
+  h += '</div>';
+  if (game.status==='active') {
+    h += '<button class="btn-p" style="margin-bottom:12px" data-a="goto-add">+ Aggiungi smazzata</button>';
+    h += '<div style="display:-webkit-flex;display:flex;gap:12px">';
+    h += '<button class="btn-s" style="-webkit-flex:1;flex:1" data-a="goto-history">Storico</button>';
+    h += '<button class="btn-d" style="-webkit-flex:1;flex:1'+(game.rounds.length===0?';opacity:.3;pointer-events:none':'')+'" data-a="cundo">Annulla ultima</button>';
+    h += '</div>';
+  } else {
+    h += '<div class="card" style="padding:16px;text-align:center;margin-bottom:12px"><p style="font-weight:500;color:rgba(240,235,227,.4);font-size:14px;text-transform:uppercase;letter-spacing:.1em">Partita conclusa</p></div>';
+    h += '<button class="btn-s" data-a="goto-history">Storico smazzate</button>';
+  }
+  h += '</main>';
+  if (S.confirmUndo && game.rounds.length > 0) {
+    var last = game.rounds[game.rounds.length-1];
+    h += '<div class="overlay"><div class="sheet"><div class="sheet-inner">';
+    h += '<h3 style="font-weight:700;color:#F0EBE3;font-size:18px;margin-bottom:4px">Annullare la smazzata n.&nbsp;'+last.number+'?</h3>';
+    h += '<p style="color:rgba(240,235,227,.4);font-size:14px;margin-bottom:24px">I punteggi verranno ricalcolati.</p>';
+    h += '<div style="display:-webkit-flex;display:flex;gap:12px">';
+    h += '<button class="btn-s" style="-webkit-flex:1;flex:1" data-a="xundo">Annulla</button>';
+    h += '<button class="btn-d" style="-webkit-flex:1;flex:1" data-a="do-undo">Rimuovi</button>';
+    h += '</div></div></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// ── Aggiungi smazzata ─────────────────────────────────────
+function vAdd() {
+  var game = loadGame(S.gameId);
+  if (!game) { S.view='home'; return vHome(); }
+  var is6 = game.players.length === 6;
+  var active = [];
+  for (var i = 0; i < game.players.length; i++) {
+    if (!is6 || game.players[i].id !== S.sittingOutId) active.push(game.players[i]);
+  }
+  var scores = {};
+  if (S.callerId && S.winnerTeam && active.length === 5) {
+    scores = calcScores(active, S.callerId, S.mode==='normal'?S.partnerId:null, S.mode, S.winnerTeam, S.multiplier, S.cappotto);
+  }
+  var h = '<div class="screen">';
+  h += '<header class="hdr"><button class="hdr-back" data-a="back-add">&#x2190;</button>';
+  h += '<span class="hdr-title">'+(S.editRoundId?'Modifica smazzata':'Aggiungi smazzata')+'</span></header>';
+  h += '<main class="main" style="padding-top:16px;padding-bottom:100px">';
+
+  if (is6) {
+    h += '<div class="sec"><span class="lbl">Chi sta fuori?</span><div style="'+pg(3)+'">';
+    for (var i = 0; i < game.players.length; i++) {
+      var p = game.players[i];
+      h += '<button class="pill'+(S.sittingOutId===p.id?' on':'')+'" data-a="sitting" data-v="'+p.id+'">'+esc(p.name)+'</button>';
+    }
+    h += '</div></div>';
+  }
+
+  h += '<div class="sec"><span class="lbl">Modalit&agrave;</span><div style="display:-webkit-flex;display:flex;gap:8px">';
+  h += '<button class="pill'+(S.mode==='normal'?' on':'')+'" style="-webkit-flex:1;flex:1" data-a="mode" data-v="normal">Mano normale</button>';
+  h += '<button class="pill'+(S.mode==='in_hand'?' on':'')+'" style="-webkit-flex:1;flex:1" data-a="mode" data-v="in_hand">Chiamata in mano</button>';
+  h += '</div></div>';
+
+  var cols = active.length <= 4 ? 2 : 3;
+  h += '<div class="sec"><span class="lbl">Chiamante</span><div style="'+pg(cols)+'">';
+  for (var i = 0; i < active.length; i++) {
+    var p = active[i];
+    h += '<button class="pill'+(S.callerId===p.id?' on':'')+'" data-a="caller" data-v="'+p.id+'">'+esc(p.name)+'</button>';
+  }
+  h += '</div></div>';
+
+  if (S.mode === 'normal') {
+    var others = [];
+    for (var i = 0; i < active.length; i++) { if (active[i].id !== S.callerId) others.push(active[i]); }
+    var oc = others.length <= 4 ? 2 : 3;
+    h += '<div class="sec"><span class="lbl">Socio</span><div style="'+pg(oc)+'">';
+    for (var i = 0; i < others.length; i++) {
+      var p = others[i];
+      h += '<button class="pill'+(S.partnerId===p.id?' on':'')+'" data-a="partner" data-v="'+p.id+'">'+esc(p.name)+'</button>';
+    }
+    h += '</div></div>';
+  }
+
+  h += '<div class="sec"><span class="lbl">Vincitore</span><div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:8px">';
+  var cl = S.mode==='normal'?'Ha vinto la squadra del chiamante':'Ha vinto il chiamante';
+  h += '<button class="pill'+(S.winnerTeam==='caller'?' on':'')+'" style="min-height:52px" data-a="winner" data-v="caller">'+cl+'</button>';
+  h += '<button class="pill'+(S.winnerTeam==='opponents'?' on':'')+'" style="min-height:52px" data-a="winner" data-v="opponents">Hanno vinto gli avversari</button>';
+  h += '</div></div>';
+
+  h += '<div class="sec"><span class="lbl">Moltiplicatore</span><div style="display:-webkit-flex;display:flex;gap:8px">';
+  for (var i = 0; i < 5; i++) {
+    var m = i+1;
+    h += '<button class="pill'+(S.multiplier===m?' on':'')+'" style="-webkit-flex:1;flex:1;font-weight:700" data-a="mult" data-v="'+m+'">&#xD7;'+m+'</button>';
+  }
+  h += '</div></div>';
+
+  h += '<div class="sec"><span class="lbl">Cappotto</span>';
+  h += '<button class="pill'+(S.cappotto?' on':'')+'" style="width:100%;min-height:52px" data-a="cappotto">';
+  h += S.cappotto?'Cappotto attivo &mdash; raddoppia i punti':'Cappotto non attivo';
+  h += '</button></div>';
+
+  h += '<div class="sec"><span class="lbl">Note <span style="color:rgba(240,235,227,.22);text-transform:none;letter-spacing:0;font-weight:400">(facoltative)</span></span>';
+  h += '<textarea id="ta-notes" class="ta" rows="3" maxlength="250" placeholder="es. Chiamata al Due, mano discussa..."></textarea>';
+  h += '<p style="font-size:12px;color:rgba(240,235,227,.3);text-align:right;margin-top:4px" id="notes-count">'+S.notes.length+'/250</p>';
+  h += '</div>';
+
+  if (S.errors.length) {
+    h += '<div class="errs" style="margin-bottom:16px">';
+    for (var i = 0; i < S.errors.length; i++) h += '<p class="err-item">'+esc(S.errors[i])+'</p>';
+    h += '</div>';
+  }
+  h += '</main>';
+  h += '<div class="fixed-bar"><div class="fixed-bar-inner"><button class="btn-p" data-a="preview">Anteprima &rarr;</button></div></div>';
+
+  if (S.showPreview && S.winnerTeam && active.length === 5) {
+    var caller = null, partner = null;
+    for (var i = 0; i < active.length; i++) {
+      if (active[i].id === S.callerId) caller = active[i];
+      if (S.mode==='normal' && active[i].id === S.partnerId) partner = active[i];
+    }
+    function pr(l, v) {
+      return '<div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;-webkit-align-items:baseline;align-items:baseline;padding:4px 0"><span style="font-size:12px;color:rgba(240,235,227,.35);text-transform:uppercase;letter-spacing:.1em">'+l+'</span><span style="font-weight:500;color:#F0EBE3">'+v+'</span></div>';
+    }
+    h += '<div class="overlay" style="-webkit-align-items:flex-end;align-items:flex-end"><div class="sheet" style="border-radius:16px 16px 0 0">';
+    h += '<div style="padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between">';
+    h += '<h2 style="font-size:20px;font-weight:700;color:#F0EBE3">Riepilogo smazzata</h2>';
+    h += '<button style="background:none;color:rgba(240,235,227,.4);font-size:20px;min-width:44px;min-height:44px;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center" data-a="hide-preview">&#x2715;</button>';
+    h += '</div>';
+    h += '<div style="padding:16px 24px;border-bottom:1px solid rgba(255,255,255,.07)">';
+    h += pr('Modalit&agrave;', S.mode==='normal'?'Mano normale':'Chiamata in mano');
+    h += pr('Chiamante', caller?esc(caller.name):'&mdash;');
+    if (S.mode==='normal') h += pr('Socio', partner?esc(partner.name):'&mdash;');
+    h += pr('Vincitori', S.winnerTeam==='caller'?(S.mode==='normal'?'Squadra del chiamante':'Il chiamante'):'Gli avversari');
+    h += pr('Moltiplicatore', '&times;'+S.multiplier);
+    h += pr('Cappotto', S.cappotto?'S&igrave;':'No');
+    h += '</div>';
+    h += '<div style="padding:16px 24px;border-bottom:1px solid rgba(255,255,255,.07)">';
+    h += '<p class="lbl">Variazioni</p>';
+    for (var i = 0; i < active.length; i++) {
+      var p = active[i];
+      var scv = scores[p.id] || 0;
+      h += '<div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;padding:6px 0">';
+      h += '<span style="color:rgba(240,235,227,.8)">'+esc(p.name)+'</span>';
+      h += '<span class="'+sc(scv)+'" style="font-weight:700;font-variant-numeric:tabular-nums">'+sf(scv)+'</span>';
+      h += '</div>';
+    }
+    h += '</div>';
+    h += '<div style="padding:20px 24px 32px;display:-webkit-flex;display:flex;gap:12px">';
+    h += '<button class="btn-s" style="-webkit-flex:1;flex:1" data-a="hide-preview">Annulla</button>';
+    h += '<button class="btn-p" style="-webkit-flex:1;flex:1" data-a="confirm-round">Conferma smazzata</button>';
+    h += '</div></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// ── Storico ───────────────────────────────────────────────
+function vHistory() {
+  var game = loadGame(S.gameId);
+  if (!game) { S.view='home'; return vHome(); }
+  var rounds = game.rounds.slice().reverse();
+  var h = '<div class="screen">';
+  h += '<header class="hdr"><button class="hdr-back" data-a="goto-game">&#x2190;</button><span class="hdr-title">Storico smazzate</span>';
+  h += '<span style="margin-left:auto;color:rgba(240,235,227,.3);font-size:14px">'+game.rounds.length+'</span></header>';
+  h += '<main class="main" style="padding-top:16px;padding-bottom:32px">';
+  if (rounds.length === 0) {
+    h += '<p style="text-align:center;color:rgba(240,235,227,.22);font-size:14px;margin-top:48px">Nessuna smazzata ancora.</p>';
+  } else {
+    h += '<div style="display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;gap:12px">';
+    for (var r = 0; r < rounds.length; r++) {
+      var rnd = rounds[r];
+      var cn = '?';
+      for (var i = 0; i < game.players.length; i++) { if (game.players[i].id===rnd.callerId) { cn=game.players[i].name; break; } }
+      var pn2 = null;
+      if (rnd.partnerId) { for (var i = 0; i < game.players.length; i++) { if (game.players[i].id===rnd.partnerId) { pn2=game.players[i].name; break; } } }
+      h += '<div class="card">';
+      h += '<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:space-between;justify-content:space-between;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:8px">';
+      h += '<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;gap:8px;-webkit-flex-wrap:wrap;flex-wrap:wrap">';
+      h += '<span style="font-weight:700;color:#F0EBE3">Smazzata '+rnd.number+'</span>';
+      h += '<span style="font-size:12px;color:rgba(240,235,227,.4);background:#1C1C1C;padding:2px 8px;border-radius:20px">'+(rnd.mode==='normal'?'Mano normale':'Chiamata in mano')+'</span>';
+      if (rnd.cappotto) h += '<span style="font-size:12px;color:rgba(240,235,227,.6);border:1px solid rgba(255,255,255,.10);padding:2px 8px;border-radius:20px">Cappotto</span>';
+      h += '</div>';
+      h += '<span style="font-size:12px;color:rgba(240,235,227,.25);-webkit-flex-shrink:0;flex-shrink:0">'+fmtDT(rnd.timestamp)+'</span>';
+      h += '</div>';
+      h += '<div style="padding:12px 16px">';
+      h += '<div style="display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:rgba(240,235,227,.4);margin-bottom:12px">';
+      h += '<span>Chiamante: <strong style="color:rgba(240,235,227,.8)">'+esc(cn)+'</strong></span>';
+      if (pn2) h += '<span>Socio: <strong style="color:rgba(240,235,227,.8)">'+esc(pn2)+'</strong></span>';
+      h += '<span style="font-weight:700;color:rgba(240,235,227,.55)">&times;'+rnd.multiplier+'</span>';
+      h += '<span style="font-weight:600;color:'+(rnd.winnerTeam==='caller'?'rgba(240,235,227,.7)':'#D96B6B')+'">'+(rnd.winnerTeam==='caller'?'&#x2713; Chiamante':'&#x2717; Avversari')+'</span>';
+      h += '</div>';
+      h += '<div style="display:-webkit-grid;display:grid;grid-template-columns:1fr 1fr;gap:0 24px">';
+      for (var i = 0; i < game.players.length; i++) {
+        var p = game.players[i];
+        var scv2 = rnd.scores[p.id] || 0;
+        h += '<div style="display:-webkit-flex;display:flex;-webkit-justify-content:space-between;justify-content:space-between;padding:3px 0">';
+        h += '<span style="font-size:14px;color:rgba(240,235,227,.5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px">'+esc(p.name)+'</span>';
+        h += '<span class="'+sc(scv2)+'" style="font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;-webkit-flex-shrink:0;flex-shrink:0">'+sf(scv2)+'</span>';
+        h += '</div>';
+      }
+      h += '</div>';
+      if (rnd.notes) h += '<p style="font-size:12px;color:rgba(240,235,227,.25);font-style:italic;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.07)">'+esc(rnd.notes)+'</p>';
+      h += '</div>';
+      if (game.status==='active') {
+        h += '<div style="padding:12px 16px;border-top:1px solid rgba(255,255,255,.07);display:-webkit-flex;display:flex;gap:12px">';
+        h += '<button class="btn-s" style="-webkit-flex:1;flex:1;min-height:40px;border-radius:10px;font-size:14px" data-a="edit-round" data-v="'+rnd.id+'">Modifica</button>';
+        h += '<button class="btn-d" style="-webkit-flex:1;flex:1;min-height:40px;border-radius:10px;font-size:14px" data-a="cdel-round" data-v="'+rnd.id+'">Elimina</button>';
+        h += '</div>';
+      }
+      h += '</div>';
+    }
+    h += '</div>';
+  }
+  h += '</main>';
+  if (S.confirmDeleteRound) {
+    h += '<div class="overlay"><div class="sheet"><div class="sheet-inner">';
+    h += '<h3 style="font-weight:700;color:#F0EBE3;font-size:18px;margin-bottom:4px">Eliminare questa smazzata?</h3>';
+    h += '<p style="color:rgba(240,235,227,.4);font-size:14px;margin-bottom:24px">La classifica verr&agrave; ricalcolata dall\'inizio.</p>';
+    h += '<div style="display:-webkit-flex;display:flex;gap:12px">';
+    h += '<button class="btn-s" style="-webkit-flex:1;flex:1" data-a="xdel-round">Annulla</button>';
+    h += '<button class="btn-d" style="-webkit-flex:1;flex:1" data-a="del-round" data-v="'+S.confirmDeleteRound+'">Elimina</button>';
+    h += '</div></div></div></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+// ── Fine partita ──────────────────────────────────────────
+function vEnd() {
+  var game = loadGame(S.gameId);
+  if (!game) { S.view='home'; return vHome(); }
+  var standings = calcStandings(game.players, game.rounds);
+  var winner = standings.length > 0 ? standings[0] : null;
+  var tied = [];
+  if (winner) { for (var i = 0; i < standings.length; i++) { if (standings[i].total===winner.total) tied.push(standings[i]); } }
+  var done = game.status === 'completed';
+  var h = '<div class="screen">';
+  h += '<header class="hdr"><button class="hdr-back" data-a="goto-game">&#x2190;</button><span class="hdr-title">Fine partita</span></header>';
+  h += '<main class="main" style="padding-top:24px;padding-bottom:32px">';
+  if (winner) {
+    var tn = tied.map(function(e){return esc(e.player.name);}).join(' &amp; ');
+    h += '<div style="margin-bottom:20px;padding:0 4px">';
+    h += '<p class="lbl">'+(tied.length>1?'Pari merito':'Primo classificato')+'</p>';
+    h += '<p style="font-weight:700;font-size:36px;color:#F0EBE3;line-height:1.1">'+tn+'</p>';
+    h += '<p style="font-size:16px;color:rgba(240,235,227,.4);margin-top:8px;font-variant-numeric:tabular-nums">'+(tied[0].total>0?'+':'')+tied[0].total+' punti</p>';
+    h += '</div>';
+  }
+  h += '<div class="card" style="margin-bottom:20px">';
+  h += '<div style="padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.07)">';
+  h += '<p class="lbl" style="margin-bottom:2px">Classifica finale</p>';
+  h += '<p style="font-size:12px;color:rgba(240,235,227,.25)">'+game.rounds.length+' smazzate</p></div>';
+  for (var i = 0; i < standings.length; i++) {
+    var e = standings[i];
+    h += '<div style="display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.06)">';
+    h += '<span style="width:24px;font-size:14px;font-weight:700;color:rgba(240,235,227,.2)">'+e.position+'</span>';
+    h += '<span style="-webkit-flex:1;flex:1;font-weight:500;color:#F0EBE3">'+esc(e.player.name)+'</span>';
+    h += '<span class="'+sc(e.total)+'" style="font-weight:700;font-variant-numeric:tabular-nums">'+sf(e.total)+'</span>';
+    h += '</div>';
+  }
+  h += '</div>';
+  if (!done) {
+    h += '<button class="btn-p" style="margin-bottom:12px" data-a="confirm-end">Conferma fine partita</button>';
+  } else {
+    h += '<div class="card" style="padding:16px;text-align:center;margin-bottom:12px"><p style="font-weight:500;color:rgba(240,235,227,.4);font-size:14px;text-transform:uppercase;letter-spacing:.1em">Partita conclusa</p></div>';
+    h += '<button class="btn-s" style="margin-bottom:12px" data-a="reopen">Riapri partita</button>';
+  }
+  h += '<button style="background:none;color:rgba(240,235,227,.4);width:100%;min-height:52px;font-size:16px;font-weight:500;border-radius:16px" data-a="goto-home">Torna alla home</button>';
+  h += '</main></div>';
+  return h;
+}
+
+// ── Salva input setup ─────────────────────────────────────
+function saveSetup() {
+  var gn = document.getElementById('inp-gname');
+  if (gn) S.setupName = gn.value;
+  for (var i = 0; i < 6; i++) {
+    var inp = document.getElementById('inp-p'+i);
+    if (inp) S.setupNames[i] = inp.value;
+  }
+}
+
+// ── Click handler ─────────────────────────────────────────
+document.addEventListener('click', function(e) {
+  try {
+    var el = e.target;
+    while (el && el.nodeType === 1 && !el.getAttribute('data-a')) el = el.parentElement;
+    if (!el || !el.getAttribute) return;
+    var a = el.getAttribute('data-a');
+    if (!a) return;
+    var v = el.getAttribute('data-v') || '';
+
+    if (a==='goto-home') { S.view='home'; S.confirmDeleteGame=null; S.confirmUndo=false; S.confirmDeleteRound=null; render(); }
+    else if (a==='goto-setup') { S.setupName=''; S.setupNames=['','','','','','']; S.setupSix=false; S.errors=[]; S.view='setup'; render(); }
+    else if (a==='goto-game') { S.confirmDeleteRound=null; S.view='game'; render(); }
+    else if (a==='goto-end') { S.view='end_game'; render(); }
+    else if (a==='goto-history') { S.confirmDeleteRound=null; S.view='history'; render(); }
+    else if (a==='open-game') { S.gameId=v; S.view='game'; render(); }
+    else if (a==='back-add') { S.showPreview=false; S.errors=[]; S.view='game'; render(); }
+
+    else if (a==='toggle-six') { saveSetup(); S.setupSix=!S.setupSix; render(); }
+    else if (a==='create-game') {
+      saveSetup();
+      var names = S.setupSix ? S.setupNames.slice() : S.setupNames.slice(0,5);
+      var errs = [];
+      for (var i = 0; i < names.length; i++) { if (!names[i].trim()) errs.push('Il nome del giocatore '+(i+1)+' è obbligatorio.'); }
+      var seen = {};
+      for (var i = 0; i < names.length; i++) {
+        var nm = names[i].trim();
+        if (nm) { if (seen[nm]) { errs.push('I nomi dei giocatori devono essere univoci.'); break; } seen[nm]=1; }
+      }
+      S.errors = errs;
+      if (errs.length) { render(); return; }
+      var players = [];
+      for (var i = 0; i < names.length; i++) players.push({id:genId(),name:names[i].trim(),order:i});
+      var game = {id:genId(),name:S.setupName.trim(),createdAt:new Date().toISOString(),players:players,rounds:[],status:'active'};
+      saveGame(game);
+      S.gameId=game.id; S.view='game'; S.errors=[]; render();
+    }
+
+    else if (a==='cdel-game') { S.confirmDeleteGame=v; render(); }
+    else if (a==='xdel-game') { S.confirmDeleteGame=null; render(); }
+    else if (a==='del-game') { deleteGame(v); S.confirmDeleteGame=null; render(); }
+
+    else if (a==='cundo') { S.confirmUndo=true; render(); }
+    else if (a==='xundo') { S.confirmUndo=false; render(); }
+    else if (a==='do-undo') {
+      var g = loadGame(S.gameId);
+      if (g && g.rounds.length>0) { g.rounds=g.rounds.slice(0,-1); saveGame(g); }
+      S.confirmUndo=false; render();
+    }
+
+    else if (a==='goto-add') {
+      S.editRoundId=null; S.mode='normal'; S.callerId=''; S.partnerId=null; S.sittingOutId=null;
+      S.winnerTeam=null; S.multiplier=1; S.cappotto=false; S.notes=''; S.errors=[]; S.showPreview=false;
+      S.view='add_round'; render();
+    }
+    else if (a==='edit-round') {
+      var g2 = loadGame(S.gameId);
+      var rnd = null;
+      if (g2) { for (var i = 0; i < g2.rounds.length; i++) { if (g2.rounds[i].id===v) { rnd=g2.rounds[i]; break; } } }
+      if (!rnd) return;
+      S.editRoundId=v; S.mode=rnd.mode; S.callerId=rnd.callerId; S.partnerId=rnd.partnerId;
+      S.sittingOutId=rnd.sittingOutId; S.winnerTeam=rnd.winnerTeam; S.multiplier=rnd.multiplier;
+      S.cappotto=rnd.cappotto; S.notes=rnd.notes; S.errors=[]; S.showPreview=false;
+      S.view='add_round'; render();
+    }
+
+    else if (a==='sitting') { S.sittingOutId=S.sittingOutId===v?null:v; if(S.callerId===v)S.callerId=''; if(S.partnerId===v)S.partnerId=null; render(); }
+    else if (a==='mode') { S.mode=v; if(v==='in_hand')S.partnerId=null; render(); }
+    else if (a==='caller') { if(S.callerId===v)S.callerId=''; else{S.callerId=v; if(S.partnerId===v)S.partnerId=null;} render(); }
+    else if (a==='partner') { S.partnerId=S.partnerId===v?null:v; render(); }
+    else if (a==='winner') { S.winnerTeam=v; render(); }
+    else if (a==='mult') { S.multiplier=parseInt(v,10); render(); }
+    else if (a==='cappotto') { S.cappotto=!S.cappotto; render(); }
+
+    else if (a==='preview') {
+      var ta = document.getElementById('ta-notes');
+      if (ta) S.notes=ta.value;
+      var g3 = loadGame(S.gameId);
+      var is6 = g3 && g3.players.length===6;
+      var errs2 = [];
+      if (is6 && !S.sittingOutId) errs2.push('Seleziona chi sta fuori in questa smazzata.');
+      if (!S.callerId) errs2.push('Il chiamante deve essere selezionato.');
+      if (S.mode==='normal' && !S.partnerId) errs2.push('Il socio deve essere selezionato nella mano normale.');
+      if (!S.winnerTeam) errs2.push('Il vincitore deve essere selezionato.');
+      S.errors=errs2;
+      if (errs2.length) { render(); return; }
+      S.showPreview=true; render();
+    }
+    else if (a==='hide-preview') { S.showPreview=false; render(); }
+    else if (a==='confirm-round') {
+      var g4 = loadGame(S.gameId);
+      if (!g4 || !S.callerId || !S.winnerTeam) return;
+      var is6b = g4.players.length===6;
+      var act2 = [];
+      for (var i = 0; i < g4.players.length; i++) { if (!is6b || g4.players[i].id!==S.sittingOutId) act2.push(g4.players[i]); }
+      var scr = calcScores(act2, S.callerId, S.mode==='normal'?S.partnerId:null, S.mode, S.winnerTeam, S.multiplier, S.cappotto);
+      var ex = null;
+      if (S.editRoundId) { for (var i = 0; i < g4.rounds.length; i++) { if (g4.rounds[i].id===S.editRoundId) { ex=g4.rounds[i]; break; } } }
+      var nr = {
+        id: S.editRoundId||genId(),
+        number: ex?ex.number:g4.rounds.length+1,
+        timestamp: new Date().toISOString(),
+        mode: S.mode, callerId: S.callerId,
+        partnerId: S.mode==='normal'?S.partnerId:null,
+        sittingOutId: is6b?S.sittingOutId:null,
+        winnerTeam: S.winnerTeam, multiplier: S.multiplier,
+        cappotto: S.cappotto, notes: S.notes, scores: scr
+      };
+      if (S.editRoundId) {
+        for (var i = 0; i < g4.rounds.length; i++) { if (g4.rounds[i].id===S.editRoundId) { g4.rounds[i]=nr; break; } }
+      } else {
+        g4.rounds.push(nr);
+      }
+      saveGame(g4);
+      S.showPreview=false; S.editRoundId=null; S.view='game'; render();
+    }
+
+    else if (a==='cdel-round') { S.confirmDeleteRound=v; render(); }
+    else if (a==='xdel-round') { S.confirmDeleteRound=null; render(); }
+    else if (a==='del-round') {
+      var g5 = loadGame(S.gameId);
+      if (g5) {
+        var nr2 = [];
+        for (var i = 0; i < g5.rounds.length; i++) { if (g5.rounds[i].id!==v) nr2.push(g5.rounds[i]); }
+        for (var i = 0; i < nr2.length; i++) nr2[i].number=i+1;
+        g5.rounds=nr2; saveGame(g5);
+      }
+      S.confirmDeleteRound=null; render();
+    }
+
+    else if (a==='confirm-end') {
+      var g6 = loadGame(S.gameId);
+      if (g6) { g6.status='completed'; g6.completedAt=new Date().toISOString(); saveGame(g6); }
+      render();
+    }
+    else if (a==='reopen') {
+      var g7 = loadGame(S.gameId);
+      if (g7) { g7.status='active'; delete g7.completedAt; saveGame(g7); }
+      S.view='game'; render();
+    }
+  } catch(err) {
+    var ap = document.getElementById('app');
+    if (ap) ap.innerHTML = '<div style="min-height:100vh;background:#0C0C0C;padding:40px 24px"><h2 style="color:#F0EBE3;font-size:20px;margin-bottom:16px">Errore JS</h2><p style="color:#D96B6B;font-size:13px;line-height:1.7">'+err.message+'<br><br>Prova ad aprire il file in Safari.</p></div>';
+  }
+});
+
+document.addEventListener('input', function(e) {
+  if (e.target && e.target.id === 'ta-notes') {
+    S.notes = e.target.value;
+    var cnt = document.getElementById('notes-count');
+    if (cnt) cnt.textContent = S.notes.length+'/250';
+  }
+});
+
+// ── Avvio ─────────────────────────────────────────────────
+try { render(); } catch(e) {
+  var ap = document.getElementById('app');
+  if (ap) ap.innerHTML = '<div style="min-height:100vh;background:#0C0C0C;padding:40px 24px"><h2 style="color:#F0EBE3;font-size:20px;margin-bottom:16px">Errore JS</h2><p style="color:#D96B6B;font-size:13px;line-height:1.7">'+e.message+'<br><br>Prova ad aprire il file in Safari.</p></div>';
+}
+
+})();
+</script>
+</body>
+</html>
